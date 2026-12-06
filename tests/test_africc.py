@@ -112,6 +112,28 @@ def test_populate_filters_by_language_and_source(tmp_path):
     assert {r["url"] for r in _rows(str(p), languages="hau", sources="africc")} == {"u1"}
 
 
+def test_load_wura_validation_and_pin(monkeypatch):
+    import africc
+    from africc import wura
+    import pytest
+    with pytest.raises(ValueError):
+        africc.load_wura("hau", split="bogus")
+    with pytest.raises(ValueError):
+        africc.load_wura("zzz")  # not a WURA language
+    # uses the pinned revision + the documents-v1.0/<split>/<iso>.jsonl path
+    rev = wura._pinned_revision()
+    assert len(rev) == 40
+    datasets = pytest.importorskip("datasets")
+    captured = {}
+    import huggingface_hub
+    monkeypatch.setattr(huggingface_hub, "hf_hub_download",
+                        lambda *a, **k: (captured.update(k), "/tmp/x.jsonl")[1])
+    monkeypatch.setattr(datasets, "load_dataset", lambda *a, **k: "DS")
+    assert africc.load_wura("hau", split="eval") == "DS"
+    assert captured["revision"] == rev
+    assert "documents-v1.0/eval/hau.jsonl" in captured["filename"]
+
+
 def test_sources_manifest_loads_and_pins():
     from africc.sources import _load
     m = _load()

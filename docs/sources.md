@@ -47,7 +47,7 @@ you actually load them:
 | GlotCC-v1 | `load_dataset("cis-lmu/GlotCC-V1", "hau-Latn", streaming=True, revision=…)` — config is `<iso>-<Script>` (hyphen). ✅ verified |
 | MADLAD-400 | `load_dataset("allenai/MADLAD-400", "ha", split="clean", streaming=True, revision=…)` — config is the language code; revision valid (streaming resolves slowly). |
 | HPLT-v2 | `load_dataset("HPLT/HPLT2.0_cleaned", "<iso>_<Script>", streaming=True, revision=…)` — revision valid (streaming resolves slowly). |
-| WURA | ⚠️ script-based (`wura.py`). `datasets>=3` removed script support, so `load_dataset` errors even with `trust_remote_code=True`. Use `datasets<3`, or read the repo's data files directly. |
+| WURA | ⚠️ script-based (`wura.py`); `datasets>=3` errors on it even with `trust_remote_code=True`. Use the bundled helper, which loads the JSONL directly: `from africc import load_wura; ds = load_wura("hau", split="train")`. |
 
 Streaming one example (`streaming=True`, `next(iter(ds))`) is enough to confirm a
 source works — you do not need to download the whole corpus.
