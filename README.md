@@ -3,11 +3,22 @@
 Rebuild the **AfriCC** African Common Crawl corpus from released indices.
 
 AfriCC is a cleaned, language-identified Common Crawl corpus for African
-languages. To respect Common Crawl's terms and per-source licences, we **do not
-redistribute the crawled text**. Instead we release, per document, its Common
-Crawl **WARC pointer** (`warc_filename` + byte offset + length + `crawl` id) and
-this tool. You re-fetch the exact records from Common Crawl and reproduce the
-corpus locally — the index and the released artifact are the same object.
+languages. We **do not redistribute the crawled text**. Instead we release, per
+document, its Common Crawl **WARC pointer** (`warc_filename` + byte offset +
+length + `crawl` id) and this tool; you re-fetch the exact records from Common
+Crawl and reproduce the corpus locally — the index and the released artifact are
+the same object.
+
+Two reasons for releasing indices rather than text:
+
+- **Ethics/safety.** Re-shipping raw web text would redistribute whatever
+  personal data, unvetted, or sensitive content the pages contain. Keeping the
+  release to pointers + code means each user fetches the content themselves,
+  under their own responsibility, and we are not the redistributor.
+- **Per-source licences.** AfriCC integrates several upstream corpora, each under
+  its own terms; some do not permit us to redistribute their text. Document ids
+  and provenance are retained so a source's documents can be filtered on request,
+  and the datacard states the governing terms per source.
 
 ```
 pip install africc            # core (populate)
