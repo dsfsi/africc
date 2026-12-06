@@ -1,0 +1,64 @@
+# AfriCC reproducibility manifest — definite versions of every data source and
+# model used to build the corpus. `africc sources` prints this with fetch snippets.
+#
+# NOTE ON REVISIONS: dataset revisions below were resolved on 2026-12-06 (the HF
+# `main` commit at that date). The original harvest did not record per-dataset
+# revision SHAs, so these pin the corpus to a definite, reproducible version going
+# forward; they are not guaranteed byte-identical to the harvest-time snapshot. If
+# exact-snapshot reproduction is required, cross-check the project's
+# DATA_QUALITY_LEDGER before relying on these.
+
+[models.afrolid]
+repo = "UBC-NLP/afrolid_1.5"
+revision = "34d2292dacba1edfae8f9424617ad10c5a8e03a6"
+role = "LID (African-language transformer classifier)"
+
+[models.glotlid]
+repo = "cis-lmu/glotlid"
+revision = "85cd6716494360367b75f642b5bc78667605d0b4"  # version used; current main is e9592e0a…
+role = "LID (fastText, 2000+ languages)"
+
+[models.tokeniser]
+repo = "google/gemma-4-E2B"
+revision = "433813a669639fd7eaa83155828e9000ed357d53"
+role = "tokeniser for token counts"
+
+[models.topic_classifier]
+repo = "dsfsi/africc-topic-classifier"
+revision = "main"
+role = "topic/domain classifier (AfroXLMR-base fine-tuned on MasakhaNEWS)"
+
+# ---- Corpus sources (6) -----------------------------------------------------
+# AfriCC's own crawl is released as a gated WARC-pointer index + this tool.
+[sources.africc]
+kind = "africc-index"
+index_repo = "dsfsi/africc"          # gated HF dataset: africc-urls.parquet
+reconstruct = "africc populate | extract | tokenise"
+
+# The other five are external corpora: fetch at the pinned revision from their
+# own upstream release. africc does NOT redistribute them.
+[sources.fineweb-2]
+kind = "huggingface"
+repo = "HuggingFaceFW/fineweb-2"
+revision = "af9c13333eb981300149d5ca60a8e9d659b276b9"
+
+[sources.madlad-400]
+kind = "huggingface"
+repo = "allenai/MADLAD-400"
+revision = "9d886a76bd8fa69b294f2dd3843dacb8388ee5a5"
+split = "clean"
+
+[sources.hplt-v2]
+kind = "huggingface"
+repo = "HPLT/HPLT2.0_cleaned"
+revision = "d1324a5283f762ee62c2a5c81de08fc6450ea540"
+
+[sources.wura]
+kind = "huggingface"
+repo = "castorini/wura"
+revision = "1d4bcb87775ff906c19c01a42a3190cd43ca3742"
+
+[sources.glotcc-v1]
+kind = "huggingface"
+repo = "cis-lmu/GlotCC-V1"
+revision = "9ad140b6be3ac7b539606a2b4809b49d122823de"

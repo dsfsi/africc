@@ -70,16 +70,39 @@ def _fetch_one(row, timeout=60, retries=6):
     return None, "no response record"
 
 
-def _rows(urls_path):
+def _csv_set(value):
+    if not value:
+        return None
+    return {v.strip() for v in value.split(",") if v.strip()}
+
+
+def _rows(urls_path, languages=None, sources=None):
     import pyarrow.parquet as pq
+    import pyarrow.compute as pc
     need = ["warc_filename", "warc_record_offset", "warc_record_length"]
     tbl = pq.read_table(urls_path)
     cols = set(tbl.column_names)
     missing = [c for c in need if c not in cols]
     if missing:
         raise SystemExit(f"index {urls_path} is missing columns: {missing}")
-    keep = [c for c in ("id", "url", "crawl", *need) if c in cols]
+
+    langs, srcs = _csv_set(languages), _csv_set(sources)
+    if langs:
+        if "language" not in cols:
+            raise SystemExit("--languages given but the index has no 'language' column")
+        tbl = tbl.filter(pc.is_in(tbl.column("language"), value_set=pa_array(langs)))
+    if srcs:
+        if "source" not in cols:
+            raise SystemExit("--sources given but the index has no 'source' column")
+        tbl = tbl.filter(pc.is_in(tbl.column("source"), value_set=pa_array(srcs)))
+
+    keep = [c for c in ("id", "url", "crawl", "language", "source", *need) if c in cols]
     return tbl.select(keep).to_pylist()
+
+
+def pa_array(values):
+    import pyarrow as pa
+    return pa.array(sorted(values))
 
 
 def _doc_id(row):
@@ -88,7 +111,11 @@ def _doc_id(row):
 
 
 def run(args) -> int:
-    rows = _rows(args.urls)
+    rows = _rows(args.urls, getattr(args, "languages", None), getattr(args, "sources", None))
+    if getattr(args, "languages", None) or getattr(args, "sources", None):
+        print(f"populate: filtered index to {len(rows):,} rows "
+              f"(languages={args.languages or 'all'}, sources={args.sources or 'all'})",
+              flush=True)
     os.makedirs(args.out, exist_ok=True)
     done_path = os.path.join(args.out, "_done.txt")
     done = set()

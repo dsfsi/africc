@@ -20,8 +20,25 @@ africc populate -u africc-urls.parquet -o ./raw --workers 16 --resume
 | `--urls` | `-u` | path | **yes** | Released index parquet with the WARC pointers. |
 | `--output` | `-o`, `--out` | path | **yes** | Output directory for the raw HTML shards (`raw_NNNNN.jsonl`). Created if absent. |
 | `--workers` | | int, `16` | no | Concurrent fetchers. **Keep ≤ 24** — Common Crawl's CloudFront throttles higher concurrency with HTTP 403, which *lowers* throughput. |
+| `--languages` | | csv, all | no | Only fetch these ISO-639-3 codes, e.g. `hau,yor`. Filters the index on its `language` column before fetching. |
+| `--sources` | | csv, all | no | Only fetch these sources, e.g. `africc`. Filters the index on its `source` column before fetching. |
 | `--resume` | | flag, off | no | Skip records already fetched, read from `<output>/_done.txt`. Safe to re-run after an interruption. |
 | `--config` | | path | no | TOML file supplying defaults for `workers` / `resume` (see [`examples/africc.toml`](../examples/africc.toml)). Command-line flags override it. |
+
+## Selective reconstruction
+
+To rebuild only part of the corpus, filter by language and/or source — the index
+carries `language` and `source` columns:
+
+```bash
+# only Hausa and Yoruba, AfriCC source
+africc populate --urls africc-urls.parquet --output ./raw \
+  --languages hau,yor --sources africc
+```
+
+External sources (HPLT, MADLAD-400, WURA, GlotCC-v1, FineWeb-2) are **not** in this
+index — they are obtained from their own upstream releases at the versions pinned
+in the sources manifest; see the repo README.
 
 ## Required columns in the index
 

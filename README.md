@@ -60,7 +60,25 @@ Per-command reference, with every argument explained:
 - [`docs/populate.md`](docs/populate.md) — fetch WARC records
 - [`docs/extract.md`](docs/extract.md) — HTML → clean African text (LID, dedup)
 - [`docs/tokenise.md`](docs/tokenise.md) — Gemma-4 tokenisation
+- [`docs/sources.md`](docs/sources.md) — pinned data/model versions (`africc sources`)
 - [`docs/ethics-and-licensing.md`](docs/ethics-and-licensing.md) — release model, ethics/PII, licensing, takedown
+
+## Reproducing the full corpus
+
+AfriCC = the AfriCC crawl (released here as a gated WARC-pointer index) + five
+external corpora (FineWeb-2, MADLAD-400, HPLT-v2, WURA, GlotCC-v1), all pinned to
+definite versions. Print the manifest, with a `load_dataset(..., revision=…)`
+snippet per external source:
+
+```bash
+africc sources           # or: africc sources --json
+```
+
+Rebuild only part of the corpus by language and/or source:
+
+```bash
+africc populate --urls africc-urls.parquet --output ./raw --languages hau,yor --sources africc
+```
 
 ## What each stage does
 

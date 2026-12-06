@@ -73,6 +73,36 @@ def test_config_defaults_applied(tmp_path):
     assert captured["tokeniser"] == "my/tok"
 
 
+def test_populate_filters_by_language_and_source(tmp_path):
+    import pyarrow as pa, pyarrow.parquet as pq
+    from africc.populate import _rows
+    p = tmp_path / "idx.parquet"
+    pq.write_table(pa.table({
+        "url": ["u1", "u2", "u3"],
+        "language": ["hau", "yor", "hau"],
+        "source": ["africc", "africc", "hplt"],
+        "warc_filename": ["w", "w", "w"],
+        "warc_record_offset": [0, 1, 2],
+        "warc_record_length": [10, 10, 10],
+    }), p)
+    assert len(_rows(str(p))) == 3
+    assert {r["url"] for r in _rows(str(p), languages="hau")} == {"u1", "u3"}
+    assert {r["url"] for r in _rows(str(p), sources="africc")} == {"u1", "u2"}
+    assert {r["url"] for r in _rows(str(p), languages="hau", sources="africc")} == {"u1"}
+
+
+def test_sources_manifest_loads_and_pins():
+    from africc.sources import _load
+    m = _load()
+    # all five external corpora pinned to a 40-hex revision
+    for name in ("fineweb-2", "madlad-400", "hplt-v2", "wura", "glotcc-v1"):
+        rev = m["sources"][name]["revision"]
+        assert len(rev) == 40 and all(c in "0123456789abcdef" for c in rev)
+    assert m["sources"]["africc"]["kind"] == "africc-index"
+    for mdl in ("afrolid", "glotlid", "tokeniser"):
+        assert len(m["models"][mdl]["revision"]) == 40
+
+
 def test_example_config_parses():
     from africc.config import load_config
     import os

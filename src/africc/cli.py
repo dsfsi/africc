@@ -37,6 +37,12 @@ def build_parser():
                      help="output dir for raw HTML shards")
     pop.add_argument("--workers", type=int, default=16,
                      help="concurrent fetchers (keep <=24 to respect the CC 403 wall)")
+    pop.add_argument("--languages", default=None,
+                     help="comma-separated ISO-639-3 codes to fetch, e.g. hau,yor; "
+                          "default: all languages in the index")
+    pop.add_argument("--sources", default=None,
+                     help="comma-separated source names to fetch, e.g. africc; "
+                          "default: all sources in the index")
     pop.add_argument("--resume", action="store_true", help="skip records already fetched")
     add_config(pop)
 
@@ -65,6 +71,9 @@ def build_parser():
                      help="output dir for token shards")
     tok.add_argument("--tokeniser", default="google/gemma-4-E2B", help="HF tokenizer id")
     add_config(tok)
+
+    src = sub.add_parser("sources", help="print the pinned data/model manifest")
+    src.add_argument("--json", action="store_true", help="print the manifest as JSON")
 
     return p, {"populate": pop, "extract": ext, "tokenise": tok}
 
@@ -98,6 +107,9 @@ def main(argv=None) -> int:
     if args.command == "tokenise":
         from . import tokenise
         return tokenise.run(args)
+    if args.command == "sources":
+        from . import sources
+        return sources.run(args)
     return 1
 
 
