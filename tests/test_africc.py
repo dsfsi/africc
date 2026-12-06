@@ -73,6 +73,27 @@ def test_config_defaults_applied(tmp_path):
     assert captured["tokeniser"] == "my/tok"
 
 
+def test_resolve_index_local_and_parsing(tmp_path, monkeypatch):
+    from africc import populate
+    # local file passes through untouched
+    p = tmp_path / "idx.parquet"
+    p.write_bytes(b"x")
+    assert populate._resolve_index(str(p)) == str(p)
+
+    # HF ids / urls resolve to (repo, filename) via hf_hub_download
+    calls = {}
+    import huggingface_hub
+    monkeypatch.setattr(huggingface_hub, "hf_hub_download",
+                        lambda **kw: (calls.update(kw=kw), "/tmp/dl.parquet")[1])
+    populate._resolve_index(None)
+    assert calls["kw"]["repo_id"] == "dsfsi/africc"
+    assert calls["kw"]["filename"] == "africc-urls.parquet"
+    populate._resolve_index("org/ds")
+    assert calls["kw"]["repo_id"] == "org/ds"
+    populate._resolve_index("hf://datasets/org/ds/sub/f.parquet")
+    assert calls["kw"]["repo_id"] == "org/ds" and calls["kw"]["filename"] == "sub/f.parquet"
+
+
 def test_populate_filters_by_language_and_source(tmp_path):
     import pyarrow as pa, pyarrow.parquet as pq
     from africc.populate import _rows

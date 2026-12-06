@@ -32,7 +32,10 @@ def build_parser():
         sp.add_argument("--config", help="TOML config of defaults (see examples/africc.toml)")
 
     pop = sub.add_parser("populate", help="byte-range-fetch WARC records from the index")
-    pop.add_argument("-u", "--urls", required=True, help="released index parquet (WARC pointers)")
+    pop.add_argument("-u", "--urls", default=None,
+                     help="index of WARC pointers: a local parquet, an HF dataset id "
+                          "(e.g. dsfsi/africc), or an hf:// URL. "
+                          "Default: download dsfsi/africc from the Hugging Face Hub")
     pop.add_argument("-o", "--output", "--out", dest="out", required=True,
                      help="output dir for raw HTML shards")
     pop.add_argument("--workers", type=int, default=16,

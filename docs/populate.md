@@ -17,7 +17,7 @@ africc populate -u africc-urls.parquet -o ./raw --workers 16 --resume
 
 | flag | aliases | type / default | required | description |
 |---|---|---|---|---|
-| `--urls` | `-u` | path | **yes** | Released index parquet with the WARC pointers. |
+| `--urls` | `-u` | path / HF id | no | Index of WARC pointers: a local parquet, an HF dataset id (e.g. `dsfsi/africc`), or an `hf://datasets/<repo>/<file>.parquet` URL. **Default:** download `dsfsi/africc` from the Hugging Face Hub (needs access while the dataset is gated/private). |
 | `--output` | `-o`, `--out` | path | **yes** | Output directory for the raw HTML shards (`raw_NNNNN.jsonl`). Created if absent. |
 | `--workers` | | int, `16` | no | Concurrent fetchers. **Keep ≤ 24** — Common Crawl's CloudFront throttles higher concurrency with HTTP 403, which *lowers* throughput. |
 | `--languages` | | csv, all | no | Only fetch these ISO-639-3 codes, e.g. `hau,yor`. Filters the index on its `language` column before fetching. |

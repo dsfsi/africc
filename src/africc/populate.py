@@ -25,6 +25,36 @@ WARC_BASE = "https://data.commoncrawl.org"
 _RETRY_STATUS = {403, 429, 500, 502, 503, 504}
 SHARD_DOCS = 10000
 
+DEFAULT_INDEX_REPO = "dsfsi/africc"
+DEFAULT_INDEX_FILE = "africc-urls.parquet"
+
+
+def _resolve_index(urls):
+    """Return a local parquet path. ``urls`` may be a local file, an HF dataset id
+    (``dsfsi/africc`` or ``dsfsi/africc/sub/file.parquet``), an ``hf://`` URL, or
+    None — in which case the released default index is downloaded from the Hub."""
+    if urls and os.path.exists(urls):
+        return urls
+    repo, filename = DEFAULT_INDEX_REPO, DEFAULT_INDEX_FILE
+    if urls:
+        s = urls[len("hf://datasets/"):] if urls.startswith("hf://datasets/") else urls
+        s = s[len("hf://"):] if s.startswith("hf://") else s
+        parts = s.strip("/").split("/")
+        if s.endswith(".parquet") and len(parts) >= 3:
+            repo, filename = "/".join(parts[:2]), "/".join(parts[2:])
+        elif len(parts) == 2:
+            repo = s
+        else:
+            raise SystemExit(f"--urls: not a local file or HF dataset id: {urls!r}")
+    try:
+        from huggingface_hub import hf_hub_download
+    except ImportError:
+        raise SystemExit("resolving the index from the Hugging Face Hub needs "
+                         "huggingface_hub (pip install huggingface_hub), or pass a "
+                         "local --urls parquet path")
+    print(f"resolving index {repo}/{filename} from the Hugging Face Hub ...", flush=True)
+    return hf_hub_download(repo_id=repo, filename=filename, repo_type="dataset")
+
 
 def _fetch_one(row, timeout=60, retries=6):
     """Range-fetch one WARC record. Returns (html|None, error|None)."""
@@ -111,7 +141,8 @@ def _doc_id(row):
 
 
 def run(args) -> int:
-    rows = _rows(args.urls, getattr(args, "languages", None), getattr(args, "sources", None))
+    index_path = _resolve_index(getattr(args, "urls", None))
+    rows = _rows(index_path, getattr(args, "languages", None), getattr(args, "sources", None))
     if getattr(args, "languages", None) or getattr(args, "sources", None):
         print(f"populate: filtered index to {len(rows):,} rows "
               f"(languages={args.languages or 'all'}, sources={args.sources or 'all'})",
