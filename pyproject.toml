@@ -1,0 +1,58 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "africc"
+version = "0.1.0"
+description = "Rebuild the AfriCC African Common Crawl corpus from released indices (fetch, extract, tokenise)."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "Apache-2.0" }
+authors = [
+    { name = "Data Science for Social Impact (DSFSI), University of Pretoria" },
+]
+keywords = ["common-crawl", "african-languages", "nlp", "corpus", "low-resource"]
+classifiers = [
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Text Processing :: Linguistic",
+    "Intended Audience :: Science/Research",
+]
+dependencies = [
+    "pyarrow>=12",
+    "requests>=2.28",
+    "warcio>=1.7",
+    "trafilatura>=1.6",
+]
+
+[project.optional-dependencies]
+# Language identification (heavy: model weights downloaded at first use).
+lid = [
+    "torch>=2.0",
+    "transformers>=4.40",
+    "huggingface_hub>=0.23",
+    "fasttext-wheel>=0.9.2",
+    "numpy>=1.24",
+]
+# Tokenisation with the Gemma-4 tokenizer.
+tokenise = [
+    "transformers>=4.40",
+    "numpy>=1.24",
+]
+all = [
+    "africc[lid,tokenise]",
+]
+dev = [
+    "pytest>=7",
+]
+
+[project.urls]
+Homepage = "https://github.com/dsfsi/africc"
+Repository = "https://github.com/dsfsi/africc"
+
+[project.scripts]
+africc = "africc.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

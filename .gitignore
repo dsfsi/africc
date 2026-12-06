@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# africc working outputs
+raw/
+corpus/
+tokens/
+*.jsonl
+*.parquet
+_done.txt
+*_stats.json
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
