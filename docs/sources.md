@@ -36,6 +36,22 @@ Only the AfriCC crawl is released as an index here. The other five are external
 corpora — `africc sources` prints the exact `load_dataset(..., revision=...)` call
 for each; africc does not redistribute them.
 
+## Loading notes (verified 2026-12-06)
+
+All five pinned `(repo, revision)` pairs resolve on the Hub. Per-source quirks when
+you actually load them:
+
+| source | how to load (at the pinned revision) |
+|---|---|
+| FineWeb-2 | `load_dataset("HuggingFaceFW/fineweb-2", "hau_Latn", streaming=True, revision=…)` — config is `<iso>_<Script>`. ✅ verified |
+| GlotCC-v1 | `load_dataset("cis-lmu/GlotCC-V1", "hau-Latn", streaming=True, revision=…)` — config is `<iso>-<Script>` (hyphen). ✅ verified |
+| MADLAD-400 | `load_dataset("allenai/MADLAD-400", "ha", split="clean", streaming=True, revision=…)` — config is the language code; revision valid (streaming resolves slowly). |
+| HPLT-v2 | `load_dataset("HPLT/HPLT2.0_cleaned", "<iso>_<Script>", streaming=True, revision=…)` — revision valid (streaming resolves slowly). |
+| WURA | ⚠️ script-based (`wura.py`). `datasets>=3` removed script support, so `load_dataset` errors even with `trust_remote_code=True`. Use `datasets<3`, or read the repo's data files directly. |
+
+Streaming one example (`streaming=True`, `next(iter(ds))`) is enough to confirm a
+source works — you do not need to download the whole corpus.
+
 ## A note on the pins
 
 The dataset revisions were resolved on 2026-12-06 (each repo's `main` at that
