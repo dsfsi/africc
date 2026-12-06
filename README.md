@@ -31,10 +31,10 @@ pip install "africc[all]"     # + language ID and tokenisation
 # 1. Fetch the WARC records named in the released index (byte-range, resumable).
 africc populate \
   --urls africc-urls.parquet \
-  --out ./raw --workers 16 --resume
+  --output ./raw --workers 16 --resume
 
 # 2. Extract clean African-language text (trafilatura + two-model LID + dedup).
-africc extract --in ./raw --out ./corpus \
+africc extract --input ./raw --output ./corpus \
   --lid afrolid:UBC-NLP/afrolid_1.5@34d2292 \
   --lid glotlid:cis-lmu/glotlid@85cd671 \
   --accept any-african \
@@ -44,10 +44,23 @@ africc extract --in ./raw --out ./corpus \
   --dedup content-hash
 
 # 3. Tokenise with the Gemma-4 tokenizer.
-africc tokenise --in ./corpus \
-  --out ./tokens \
+africc tokenise --input ./corpus \
+  --output ./tokens \
   --tokeniser google/gemma-4-E2B
 ```
+
+Every command takes `-i`/`--input` (alias `--in`), `-o`/`--output` (alias
+`--out`), and `--config <file.toml>` to supply the knobs from a file (command-line
+flags override it). See [`examples/africc.toml`](examples/africc.toml).
+
+## Documentation
+
+Per-command reference, with every argument explained:
+
+- [`docs/populate.md`](docs/populate.md) — fetch WARC records
+- [`docs/extract.md`](docs/extract.md) — HTML → clean African text (LID, dedup)
+- [`docs/tokenise.md`](docs/tokenise.md) — Gemma-4 tokenisation
+- [`docs/ethics-and-licensing.md`](docs/ethics-and-licensing.md) — release model, ethics/PII, licensing, takedown
 
 ## What each stage does
 

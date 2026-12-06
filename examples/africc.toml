@@ -1,0 +1,29 @@
+# Example africc config.
+#
+#   africc populate --urls africc-urls.parquet --output ./raw   --config examples/africc.toml
+#   africc extract  --input ./raw              --output ./corpus --config examples/africc.toml
+#   africc tokenise --input ./corpus           --output ./tokens --config examples/africc.toml
+#
+# Keys match the long flags (min_chars <-> --min-chars). Per-run paths
+# (--urls / --input / --output) stay on the command line. Anything passed on the
+# command line overrides what is set here.
+
+[populate]
+workers = 16          # concurrent byte-range fetchers; keep <= 24 (CC 403 wall)
+resume  = true        # skip records already fetched (reads <output>/_done.txt)
+
+[extract]
+# Language-ID models, pinned by revision for reproducibility (name:repo@rev).
+lid = [
+    "afrolid:UBC-NLP/afrolid_1.5@34d2292",
+    "glotlid:cis-lmu/glotlid@85cd671",
+]
+accept      = "any-african"          # keep a doc if either model names an African language
+pivots      = "eng,fra,por,ara,arb"  # pivot languages to drop (not African-language content)
+clean       = true                   # trafilatura extraction + length/alpha filters
+min_chars   = 300                    # drop documents shorter than this
+alpha_ratio = 0.45                   # drop documents below this alphabetic-character ratio
+dedup       = "content-hash"         # md5 of the first 600 chars; "none" to disable
+
+[tokenise]
+tokeniser = "google/gemma-4-E2B"     # Hugging Face tokenizer id

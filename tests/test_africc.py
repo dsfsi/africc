@@ -48,3 +48,36 @@ def test_alpha_ratio():
 def test_version_importable():
     import africc
     assert africc.__version__
+
+
+def test_input_output_aliases_parse():
+    from africc.cli import build_parser
+    parser, _ = build_parser()
+    for flag in ("--input", "--in", "-i"):
+        a = parser.parse_args(["extract", flag, "raw", "-o", "corpus",
+                               "--lid", "afrolid:x/y", "--lid", "glotlid:a/b"])
+        assert a.in_dir == "raw" and a.out == "corpus"
+
+
+def test_config_defaults_applied(tmp_path):
+    cfg = tmp_path / "africc.toml"
+    cfg.write_text(
+        '[tokenise]\ntokeniser = "my/tok"\n'
+        '[extract]\nmin_chars = 500\nclean = true\n')
+    from africc.cli import main
+    # tokenise reads [tokenise]; a CLI flag would override, but we omit it here.
+    import africc.tokenise as T
+    captured = {}
+    T.run = lambda args: captured.update(vars(args)) or 0  # type: ignore
+    main(["tokenise", "-i", "corpus", "-o", "tokens", "--config", str(cfg)])
+    assert captured["tokeniser"] == "my/tok"
+
+
+def test_example_config_parses():
+    from africc.config import load_config
+    import os
+    root = os.path.dirname(os.path.dirname(__file__))
+    cfg = load_config(os.path.join(root, "examples", "africc.toml"))
+    assert cfg["extract"]["min_chars"] == 300
+    assert cfg["populate"]["workers"] == 16
+    assert len(cfg["extract"]["lid"]) == 2
